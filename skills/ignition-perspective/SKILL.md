@@ -22,6 +22,9 @@ follow the Jython and API-correctness rules in `ignition-scripts`.
 4. Check `ign logs --search <term> --min-level ERROR --stack --since-min 15` before theorizing.
 5. Generators are seeds: never re-run one over a view edited in the Designer.
 6. Model-valid is not rendered: finish with `ign view validate`.
+7. A view open in the Designer does not block a write. Ask the user whether their Designer
+   changes are saved, commit them, then write with `ign`; name the resources that changed so
+   the user can pull the update in the Designer. Never ask them to close views.
 
 ## Tasks
 
