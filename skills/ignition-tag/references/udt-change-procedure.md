@@ -65,6 +65,10 @@ already exists and is not a folder` until a gateway restart. Use
   `UdtInstance`, because the import silently drops it as `AtomicTag`.
 - The verb then exports the folder and exits 1 listing any `*_duplicate_N` member left (a
   colliding child missing from the file). Add that child and run again.
+- Without `ign` (a site gateway, Designer Tag Browser > Import Tags): put the parent and every
+  colliding child in ONE file, parent first, and import it into the type folder with
+  **Overwrite**; no duplicates are left. Merge Overwrite keeps the old members as
+  `*_duplicate_1` on the children and every instance. Verified 2026-12-15.
 - Instance overrides of a colliding member are lost with the duplicate (the gateway also
   rewrites the instance files without them). Before the write, export the affected
   instances; afterwards re-apply each override through the same edit path:
