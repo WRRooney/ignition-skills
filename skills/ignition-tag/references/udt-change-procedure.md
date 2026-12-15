@@ -65,9 +65,13 @@ already exists and is not a folder` until a gateway restart. Use
   `UdtInstance`, because the import silently drops it as `AtomicTag`.
 - The verb then exports the folder and exits 1 listing any `*_duplicate_N` member left (a
   colliding child missing from the file). Add that child and run again.
-- Instance overrides of a colliding member are lost with the duplicate. Before the write,
-  export the affected instances; afterwards re-apply their overrides with
-  `ign tag udt-instance` (a throwaway change first if the rewrite is otherwise unchanged).
+- Instance overrides of a colliding member are lost with the duplicate (the gateway also
+  rewrites the instance files without them). Before the write, export the affected
+  instances; afterwards re-apply each override through the same edit path:
+  `ign tag import --path <instance folder> --collision-policy MergeOverwrite` with a body
+  like `[{"name": "Inst", "tagType": "UdtInstance", "typeId": "Kit/Sub", "tags":
+  [{"name": "Slideout", "tagType": "UdtInstance", "meta_viewDimWidth": 640}]}]`
+  (override as `UdtInstance` on import; the gateway writes it to disk as `AtomicTag`).
 
 Check for collisions before the write:
 
