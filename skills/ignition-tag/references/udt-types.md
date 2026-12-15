@@ -40,7 +40,7 @@ ign api GET "/data/api/v1/tags/export?provider=default&path=_types_%2FEquipment&
 
 ## Editing an existing type
 
-`udt-type --file` replaces the whole `udts.json` from the input, so a partial file silently drops sibling types in the same folder. For a targeted change use the patch verbs, which read the file, change only what matches, re-validate every type and write the full list back:
+`udt-type --file` merges into the folder's `udts.json` by type name (same-named types replaced, others kept), so a file may hold just the types you change. For a targeted change to one property use the patch verbs, which read the file, change only what matches, re-validate every type and write the full list back:
 
 ```bash
 ign tag set-udt-member-prop --provider default --path Equipment --prop opcServer --value "Plant OPC" --where valueSource=opc --dry-run
