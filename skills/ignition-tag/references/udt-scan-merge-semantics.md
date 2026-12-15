@@ -26,7 +26,7 @@ Then round-trip: export the type with `ign api GET "/data/api/v1/tags/export?pro
 
 ## Members inherited from a parent type reach child types only on a fresh load
 
-Adding members to a parent type while child types and their instances are loaded can leave the children without them live, although the files are right. Deleting and re-adding the child types then fails with `Unable to create tag ... Node id ... already exists and is not a folder`, and a child's override of an inherited member (for example `enabled`) is ignored. Rewriting files does not clear it; a gateway restart reloads from disk. Round-trip export the child types and an instance after any parent-member change.
+Adding members to a parent type while child types and their instances are loaded can leave the children without them live, although the files are right. Deleting and re-adding the child types then fails with `Unable to create tag ... Node id ... already exists and is not a folder`, and a child's override of an inherited member (for example `enabled`) is ignored. Rewriting files does not clear it; a gateway restart reloads from disk. Make such changes with `ign tag udt-type --backend api` instead (`udt-change-procedure.md`), and round-trip export the child types and an instance afterwards.
 
 ## Provider permission gate
 

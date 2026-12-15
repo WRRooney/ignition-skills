@@ -5,7 +5,7 @@
 | Preview or validate tag JSON, no gateway | `ign tag build [--file F]` |
 | Push atomic tags | `ign tag push --provider P --path X [--file F] [--backend auto\|api\|disk] [--collision-policy ...] [--dry-run] [--no-scan]` |
 | POST an arbitrary `tags/import` body (multi-tag, instances, value writes) | `ign tag import --file F --provider P [--path X] [--collision-policy ...] [--type json] [--dry-run] [--confirm] [--no-scan]` |
-| Author a UDT type definition (disk only) | `ign tag udt-type --file F --provider P --path X [--dry-run] [--no-scan]` |
+| Author UDT type definitions (merge by name; `--backend api` for parent/child chain changes) | `ign tag udt-type --file F --provider P --path X [--backend disk\|api] [--dry-run] [--no-scan]` |
 | Author UDT instances on disk (replaces the folder's `udts.json`) | `ign tag udt-instance --file F --provider P --path X [--dry-run] [--no-scan]` |
 | Patch one property on members of an existing type file | `ign tag set-udt-member-prop --prop K --value V --provider P --path X [--where K=V] [--dry-run] [--no-scan]` |
 | Patch one property on the type node itself | `ign tag set-udt-type-prop --type NAME --prop K --value V --provider P --path X [--dry-run] [--no-scan]` |

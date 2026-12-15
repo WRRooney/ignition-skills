@@ -50,10 +50,24 @@ It lists every affected type in root-down order: the edited type, its descendant
 
 ### Adding a member to a type with descendants
 
-Write type changes only with `ign tag udt-type` and the `set-udt-*` verbs, never by importing
-a `_types_` body. An import renames a child's same-named member to `<name>_duplicate_N` and
-moves instance overrides onto the duplicate; `udt-type` turns the child's member into an
-override of the inherited one instead.
+The disk backend cannot make this change live: a scan never pushes new parent members into
+loaded child types or their instances, and re-adding the children fails with `Node id ...
+already exists and is not a folder` until a gateway restart. Use
+`ign tag udt-type --backend api`, which imports through the gateway's edit path:
+
+- Every type in the file is imported parent first with the `Overwrite` policy.
+- Importing a parent that gained a member a child already defines makes the gateway rename the
+  child's copy to `<name>_duplicate_N` (and move instance overrides of it onto the copy).
+  Importing the child afterwards with its intended body removes the copy. So the file must
+  hold the parent AND every colliding child, each child with only what it still overrides.
+- Write a child's override in the disk shape (`{"name": "Slideout", "tagType": "AtomicTag",
+  "enabled": true}`); the verb sends an override of an inherited UdtInstance member as
+  `UdtInstance`, because the import silently drops it as `AtomicTag`.
+- The verb then exports the folder and exits 1 listing any `*_duplicate_N` member left (a
+  colliding child missing from the file). Add that child and run again.
+- Instance overrides of a colliding member are lost with the duplicate. Before the write,
+  export the affected instances; afterwards re-apply their overrides with
+  `ign tag udt-instance` (a throwaway change first if the rewrite is otherwise unchanged).
 
 Check for collisions before the write:
 
@@ -91,9 +105,9 @@ For each type in the order:
    writing the next type. If a `WARNING:` scan line appears or the type is missing,
    stop and report; do not continue down the tree.
 
-Types in the same folder share one `udts.json`, so one write covers them all. If one
-folder holds both a changed type and a type that depends on something in a folder written
-later, stop and tell the user the order cannot be satisfied with whole-folder writes.
+Types in the same folder share one `udts.json`; `udt-type` merges by name, so a file may hold
+only the types being changed. A file that spans a parent/child chain is ordered parent first
+by `--backend api`; the disk backend writes the whole file at once.
 
 ## 5. After the last type
 
