@@ -47,6 +47,23 @@ ign view validate --project Demo --page overview \
 | `press:<key>[:<css>]` | Press a Playwright key (`Enter`, `Tab`, `Escape`, `Control+a`) on the first match, or on whatever has focus when no css is given. Use `press:Enter:<css>` after `type` when a field commits on Enter |
 | `expect-text:<text>` | Wait up to 15 s for the text in the page; fail if absent |
 | `shot:<name>` | Screenshot to `<name>.png` beside `--out` |
+| `time:<label>:<css>[:.<class>\|:<text>]` | Measure ms from the end of the previous action (click/type/hover/press; else from load) until the first match is visible, optionally also carrying `<class>` or containing `<text>`. Prints `<label>: <ms> ms` and adds `step_timings` to the JSON. No match within 15 s fails the step. The LAST top-level `:` starts the qualifier, so a css ending in a pseudo-class (`li:first-child`) needs one |
+
+Timing example (how long a selection takes to reach the client):
+
+```bash
+ign view validate --project Demo --page editor \
+  --step 'click:.field-row' \
+  --step 'time:select:.field-row:.selected' \
+  --step 'click:.save' \
+  --step 'time:saved:.status:Saved'
+# select: 412 ms
+# saved: 1630 ms
+```
+
+The action before a `time` step skips its usual 500 ms settle wait, so the number
+is the real round-trip (playwright polling adds a few ms). Label: 1-64 of
+`A-Z a-z 0-9 . _ -`.
 
 `--login` signs in through the gateway IdP form before loading, as
 `IGNITION_VALIDATE_USER` / `IGNITION_VALIDATE_PASSWORD` from the environment or
@@ -68,7 +85,7 @@ To run a script in gateway scope and read its result, use `ign probe run`
 | `console_errors` | | Browser console errors, e.g. `React.cloneElement(null)` from a bad icon or empty embed path | 0, warning |
 | `symbol_svg_empty` | empty hidden `ia.symbol.*` svg | The cold-session symbol race (`symbols.md`) | 0, warning |
 | `login_wall` | | Password field plus sign-in text; check the screenshot | 0, warning |
-| `step_failures` | | A `--step` selector timed out or an `expect-text` was absent | 1 |
+| `step_failures` | | A `--step` selector timed out, an `expect-text` was absent, or a `time` step never matched | 1 |
 
 A negative count means the detector itself errored and is treated as a failure.
 Always read the screenshot (`--out`); the visible-text sample is a hint, not proof.
