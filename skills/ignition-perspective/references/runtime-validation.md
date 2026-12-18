@@ -23,6 +23,36 @@ the Perspective client answers anonymously even when the gateway forces IdP logi
 for the Designer. A "Personal Use Only" EULA modal (Maker edition) is dismissed
 automatically.
 
+## Interactions and sign-in
+
+`--step` (repeatable) runs in order after the page loads; a failed step fails the
+verdict (exit 1) while the remaining steps still run.
+
+```bash
+ign view validate --project Demo --page overview \
+  --step 'click:[data-component="ia.display.label"]' \
+  --step 'click:.row:ctrl' \
+  --step 'type:input.ia_inputField:42' \
+  --step 'expect-text:Saved' \
+  --step 'shot:after-save'                                # .ign/after-save.png, beside --out
+```
+
+| Step | Effect |
+|---|---|
+| `click:<css>[:ctrl\|shift]` | Click the first match, optionally with a modifier |
+| `type:<css>:<text>` | Fill the first match, then blur (text fields commit on blur). The css ends at the first `:` outside brackets, so use attribute selectors, not pseudo-classes |
+| `expect-text:<text>` | Wait up to 15 s for the text in the page; fail if absent |
+| `shot:<name>` | Screenshot to `<name>.png` beside `--out` |
+
+`--login` signs in through the gateway IdP form before loading, as
+`IGNITION_VALIDATE_USER` / `IGNITION_VALIDATE_PASSWORD` from the environment or
+`.env`. They never go on the command line and are never printed; the verb
+exits 1 naming the missing variable when either is unset. Use it for the
+anonymous-session blind spots below (permission-filtered discovery, writes).
+
+To run a script in gateway scope and read its result, use `ign probe run`
+(`ignition-api`), not a hand-mounted scratch view.
+
 ## What the verdict means
 
 | Signal | DOM | Meaning | Exit |
@@ -34,6 +64,7 @@ automatically.
 | `console_errors` | | Browser console errors, e.g. `React.cloneElement(null)` from a bad icon or empty embed path | 0, warning |
 | `symbol_svg_empty` | empty hidden `ia.symbol.*` svg | The cold-session symbol race (`symbols.md`) | 0, warning |
 | `login_wall` | | Password field plus sign-in text; check the screenshot | 0, warning |
+| `step_failures` | | A `--step` selector timed out or an `expect-text` was absent | 1 |
 
 A negative count means the detector itself errored and is treated as a failure.
 Always read the screenshot (`--out`); the visible-text sample is a hint, not proof.
@@ -50,7 +81,7 @@ Always read the screenshot (`--out`); the visible-text sample is a hint, not pro
   by `onStartup` (a nav tree, KPI tiles) stays empty. Components that need no
   startup script render fine. Verify startup-driven views in a real browser or the
   Designer.
-- **The session is anonymous.** On a provider whose write permission requires
+- **The session is anonymous** unless `--login` is given. On a provider whose write permission requires
   authentication, tag reads work, bidirectional bindings toast
   `Error writing to Value: Bad_ReadOnly` on their initial write-back, and
   `system.tag.getConfiguration` returns nothing, so discovery-driven forms render

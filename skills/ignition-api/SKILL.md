@@ -1,6 +1,6 @@
 ---
 name: ignition-api
-description: Use when the agent needs to call a raw Ignition Gateway HTTP endpoint under /data/api/v1/* that no dedicated ign verb wraps (GET, POST, PUT, DELETE, PATCH), fetch or render the gateway's OpenAPI spec and endpoint docs, read the gateway log with ign logs, or inspect and text-patch an alarm pipeline. Triggers include "ign api", "raw API", "GET endpoint", "POST /data/api/v1/...", "scan endpoint", "gateway-info", "openapi fetch", "api reference", "gateway log", "ign logs", "alarm pipeline". Do not use for tags, views, providers, database connections, or components that have their own ign verb, and never for unrelated REST APIs (GitHub, cloud providers).
+description: Use when the agent needs to call a raw Ignition Gateway HTTP endpoint under /data/api/v1/* that no dedicated ign verb wraps (GET, POST, PUT, DELETE, PATCH), fetch or render the gateway's OpenAPI spec and endpoint docs, read the gateway log with ign logs, or inspect and text-patch an alarm pipeline. Triggers include "ign api", "raw API", "GET endpoint", "POST /data/api/v1/...", "scan endpoint", "gateway-info", "openapi fetch", "api reference", "gateway log", "ign logs", "alarm pipeline", "ign probe", "run a script on the gateway". Do not use for tags, views, providers, database connections, or components that have their own ign verb, and never for unrelated REST APIs (GitHub, cloud providers).
 ---
 
 # Ignition raw API via `ign api`
@@ -135,6 +135,34 @@ any scan that touched a script; the messages worth recognizing are in
 (`references/gateway-restart.md`), but a scan already loads every Perspective
 resource, so restart only for state cached independently of disk.
 
+## Gateway-scope script: `ign probe run`
+
+No REST endpoint runs a script. `ign probe run` borrows a headless Perspective
+session: it writes a throwaway view whose script transform runs the file in
+gateway scope, mounts it on a throwaway page, renders it, prints the result,
+then always deletes the view, restores the page-config byte-for-byte, and scans.
+
+```
+ign probe run --script /tmp/q.py [--project P] [--out shot.png]
+```
+
+The file is a function body: `return` a value (plain Python data; Java objects
+come back as `unicode()`) and call `log(...)` for extra lines.
+
+```python
+results = system.tag.browse('[default]').getResults()
+log('count', len(results))
+return sorted([str(r['fullPath']) for r in results])
+```
+
+**It can write.** The snippet is arbitrary gateway-scope code: tag writes,
+database updates, and file I/O all run for real. Use it to ask questions, and
+treat a writing snippet like any other change. `--project` defaults to
+`IGNITION_PROJECT`; an inheritable project renders through a runnable child,
+and a child that inherits its page-config is refused (its own copy would hide
+every inherited route while the probe runs). The session is anonymous, so
+`system.tag.query` and other permission-filtered calls see what a guest sees.
+
 ## Alarm pipelines: `ign alarm-pipeline`
 
 Alarm pipelines are the one project resource with no write API; the Designer
@@ -171,6 +199,7 @@ and cautions: `references/security-properties.md`.
   in an array.
 - Do not construct JWE credential blobs; `ign api` refuses them.
 - Do not invent flags. The surface above is complete.
+- Do not treat `ign probe run` as read-only; the snippet runs with gateway rights.
 
 ## References
 
