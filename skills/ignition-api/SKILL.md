@@ -143,7 +143,7 @@ gateway scope, mounts it on a throwaway page, renders it, prints the result,
 then always deletes the view, restores the page-config byte-for-byte, and scans.
 
 ```
-ign probe run --script /tmp/q.py [--project P] [--out shot.png]
+ign probe run --script /tmp/q.py [--project P] [--out shot.png] [--view-custom FILE|JSON]
 ```
 
 The file is a function body: `return` a value (plain Python data; Java objects
@@ -153,6 +153,16 @@ come back as `unicode()`) and call `log(...)` for extra lines.
 results = system.tag.browse('[default]').getResults()
 log('count', len(results))
 return sorted([str(r['fullPath']) for r in results])
+```
+
+`--view-custom` seeds the throwaway view's `view.custom`, so library code that
+reads catalogs off the view can run: pass a JSON object, a file holding one, or a
+view.json (its `custom` block is used). The snippet reads `self.view.custom.<name>`;
+values arrive as Perspective wrappers (ObjectWrapper/ArrayWrapper), as in a real view.
+
+```
+ign probe run --script /tmp/q.py --view-custom projects/P/com.inductiveautomation.perspective/views/Pages/Editor/view.json
+ign probe run --script /tmp/q.py --view-custom '{"catalog": {"a": 1}}'
 ```
 
 **It can write.** The snippet is arbitrary gateway-scope code: tag writes,

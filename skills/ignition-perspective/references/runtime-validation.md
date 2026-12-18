@@ -33,6 +33,8 @@ ign view validate --project Demo --page overview \
   --step 'click:[data-component="ia.display.label"]' \
   --step 'click:.row:ctrl' \
   --step 'type:input.ia_inputField:42' \
+  --step 'press:Enter:input.ia_inputField' \
+  --step 'hover:.info-icon' \
   --step 'expect-text:Saved' \
   --step 'shot:after-save'                                # .ign/after-save.png, beside --out
 ```
@@ -41,6 +43,8 @@ ign view validate --project Demo --page overview \
 |---|---|
 | `click:<css>[:ctrl\|shift]` | Click the first match, optionally with a modifier |
 | `type:<css>:<text>` | Fill the first match, then blur (text fields commit on blur). The css ends at the first `:` outside brackets, so use attribute selectors, not pseudo-classes |
+| `hover:<css>` | Hover the first match (tooltips, hover styles); shoot it with a following `shot` |
+| `press:<key>[:<css>]` | Press a Playwright key (`Enter`, `Tab`, `Escape`, `Control+a`) on the first match, or on whatever has focus when no css is given. Use `press:Enter:<css>` after `type` when a field commits on Enter |
 | `expect-text:<text>` | Wait up to 15 s for the text in the page; fail if absent |
 | `shot:<name>` | Screenshot to `<name>.png` beside `--out` |
 

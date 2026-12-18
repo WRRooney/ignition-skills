@@ -39,7 +39,7 @@ Read the reference for the task; it holds the commands and examples.
 | Create UDT instances | `references/udt-instances.md` |
 | Post a `tags/import` body (multi-tag, nested folders, permission-gated providers) | `references/tag-import.md` |
 | Set a tag's value | `references/tag-value-write.md` |
-| Delete tags, folders, instances, or types | `references/tag-delete.md` |
+| Delete tags, folders, instances, or types (disk or live `--backend api`), remove leftover empty markers (`cleanup-marker`) | `references/tag-delete.md` |
 | Tag read/write permissions | `references/permissions.md` |
 | Read alarm rollups (`Alarm Metrics`) | `references/alarm-metrics.md` |
 | Find alarm-bearing tags with `system.tag.query` | `references/tag-query-alarm-attribute.md`, `references/tag-query-wildcards.md` |

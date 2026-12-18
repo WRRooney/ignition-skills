@@ -10,6 +10,8 @@
 | Patch one property on members of an existing type file | `ign tag set-udt-member-prop --prop K --value V --provider P --path X [--where K=V] [--dry-run] [--no-scan]` |
 | Patch one property on the type node itself | `ign tag set-udt-type-prop --type NAME --prop K --value V --provider P --path X [--dry-run] [--no-scan]` |
 | Delete a tag, folder or instance directory | `ign tag delete --provider P --path X [--kind instance\|type] [--name PATTERN]... [--dry-run] [--no-scan]` |
+| Delete live on the running gateway | `ign tag delete --backend api --provider P --path X [--kind instance\|type] [--name PATTERN]... [--dry-run] [--project P]` |
+| Remove a leftover empty `unary-resource.json` | `ign tag cleanup-marker --provider P --path X [--kind type\|instance] [--dry-run] [--no-scan]` |
 
 Every option above exists in `--help`; do not invent others. `--provider` defaults to `default` (or `IGNITION_TAG_PROVIDER`). Append `--dry-run` first on anything that writes. Surface `ign`'s stdout and any `Error:` / `Hint:` stderr lines verbatim.
 

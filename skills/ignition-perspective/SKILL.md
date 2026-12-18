@@ -35,7 +35,7 @@ Read the reference for the task; it holds the commands and examples.
 | Build, write, edit, or delete a view; naming and prop scopes | `references/view-authoring.md` |
 | Mount pages, docks, session props | `references/pages-and-session-props.md` |
 | Style classes, project stylesheet, themes | `references/styles-and-themes.md` |
-| Validate a rendered view headlessly, click/type steps, signed-in sessions | `references/runtime-validation.md` |
+| Validate a rendered view headlessly, click/type/hover/press steps, signed-in sessions | `references/runtime-validation.md` |
 | Find an `ia.*` type, its model, or icon names | `references/component-inventory.md`, `references/palette-model-map.md`, `references/icons.md` |
 
 ## Gotchas
