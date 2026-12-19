@@ -32,6 +32,7 @@ verdict (exit 1) while the remaining steps still run.
 ign view validate --project Demo --page overview \
   --step 'click:[data-component="ia.display.label"]' \
   --step 'click:.row:ctrl' \
+  --step 'click:.row@4,26:shift' \
   --step 'type:[data-component="ia.input.numeric-entry-field"]:42' \
   --step 'wait:[data-component="ia.display.label"]:Value 42' \
   --step 'hover:.info-icon' \
@@ -41,7 +42,7 @@ ign view validate --project Demo --page overview \
 
 | Step | Effect |
 |---|---|
-| `click:<css>[:ctrl\|shift]` | Click the first match, optionally with a modifier |
+| `click:<css>[@<x>,<y>][:ctrl\|shift]` | Click the first match, optionally with a modifier. `@<x>,<y>` clicks that point inside it instead of its center: px from its top-left (`@4,14`) or percent of its width/height (`@5%,50%`, mixable: `@98%,2`). Use it to hit a row's padding, indent or edges, where a click can miss when only a child has the handler. `:ctrl@4,14` also works |
 | `type:<css>:<text>` | Do what a user does: click the first match, select all, key the text, then Tab out. Text fields and numeric entry fields commit on that real blur, so the prop lands (a numeric entry field is a readonly input until clicked; target its `[data-component="ia.input.numeric-entry-field"]` wrapper). An empty text clears the field. The css ends at the first `:` outside brackets and quotes that is not followed by a lowercase pseudo-class name (`li:first-child input:12:30` types `12:30`) |
 | `hover:<css>` | Hover the first match (tooltips, hover styles); shoot it with a following `shot` |
 | `press:<key>[:<css>]` | Press a Playwright key (`Enter`, `Tab`, `Escape`, `Control+a`) on the first match, or on whatever has focus when no css is given |
