@@ -4,6 +4,7 @@
 ign tag delete --provider default --path Tanks/T01 --dry-run     # prints the directory
 ign tag delete --provider default --path Tanks/T01               # tag-definition dir + scan
 ign tag delete --provider default --path Equipment --kind type   # tag-type-definition dir + scan
+ign tag delete --provider default --path _types_/Equipment --kind type   # same: a leading _types_/ is accepted
 ign tag delete --provider default --path Tanks --name T01        # one tag in the folder, siblings kept
 ign tag delete --provider default --path Tanks --name 'T0*' --name Spare --dry-run   # lists matches
 ```

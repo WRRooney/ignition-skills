@@ -13,6 +13,10 @@
 | Delete live on the running gateway | `ign tag delete --backend api --provider P --path X [--kind instance\|type] [--name PATTERN]... [--dry-run] [--project P]` |
 | Remove a leftover empty `unary-resource.json` | `ign tag cleanup-marker --provider P --path X [--kind type\|instance] [--dry-run] [--no-scan]` |
 
+With `--kind type`, `delete` and `cleanup-marker` take `--path` relative to `_types_`, with or without a leading `_types_/` (the form `tag import --path` uses): `--path Equipment` and `--path _types_/Equipment` hit the same type folder.
+
+Export (read-only, no `ign tag` verb): `ign api GET '/data/api/v1/tags/export?provider=P&path=X&recursive=true'`; `ign api` defaults `type=json` there.
+
 Every option above exists in `--help`; do not invent others. `--provider` defaults to `default` (or `IGNITION_TAG_PROVIDER`). Append `--dry-run` first on anything that writes. Surface `ign`'s stdout and any `Error:` / `Hint:` stderr lines verbatim.
 
 Without `--file`, `build` and `push` operate on a built-in demo OPC tag named `SmokeTestLevel`; that is a smoke test, not an authoring path.

@@ -32,8 +32,8 @@ verdict (exit 1) while the remaining steps still run.
 ign view validate --project Demo --page overview \
   --step 'click:[data-component="ia.display.label"]' \
   --step 'click:.row:ctrl' \
-  --step 'type:input.ia_inputField:42' \
-  --step 'press:Enter:input.ia_inputField' \
+  --step 'type:[data-component="ia.input.numeric-entry-field"]:42' \
+  --step 'wait:[data-component="ia.display.label"]:Value 42' \
   --step 'hover:.info-icon' \
   --step 'expect-text:Saved' \
   --step 'shot:after-save'                                # .ign/after-save.png, beside --out
@@ -42,12 +42,14 @@ ign view validate --project Demo --page overview \
 | Step | Effect |
 |---|---|
 | `click:<css>[:ctrl\|shift]` | Click the first match, optionally with a modifier |
-| `type:<css>:<text>` | Fill the first match, then blur (text fields commit on blur). The css ends at the first `:` outside brackets, so use attribute selectors, not pseudo-classes |
+| `type:<css>:<text>` | Do what a user does: click the first match, select all, key the text, then Tab out. Text fields and numeric entry fields commit on that real blur, so the prop lands (a numeric entry field is a readonly input until clicked; target its `[data-component="ia.input.numeric-entry-field"]` wrapper). An empty text clears the field. The css ends at the first `:` outside brackets, so use attribute selectors, not pseudo-classes |
 | `hover:<css>` | Hover the first match (tooltips, hover styles); shoot it with a following `shot` |
-| `press:<key>[:<css>]` | Press a Playwright key (`Enter`, `Tab`, `Escape`, `Control+a`) on the first match, or on whatever has focus when no css is given. Use `press:Enter:<css>` after `type` when a field commits on Enter |
+| `press:<key>[:<css>]` | Press a Playwright key (`Enter`, `Tab`, `Escape`, `Control+a`) on the first match, or on whatever has focus when no css is given |
 | `expect-text:<text>` | Wait up to 15 s for the text in the page; fail if absent |
 | `shot:<name>` | Screenshot to `<name>.png` beside `--out` |
 | `time:<label>:<css>[:.<class>\|:<text>]` | Measure ms from the end of the previous action (click/type/hover/press; else from load) until the first match is visible, optionally also carrying `<class>` or containing `<text>`. Prints `<label>: <ms> ms` and adds `step_timings` to the JSON. No match within 15 s fails the step. The LAST top-level `:` starts the qualifier, so a css ending in a pseudo-class (`li:first-child`) needs one |
+| `wait:<css>[:.<class>\|:<text>]` | Wait until the first match is visible (same matching as `time`, no timing). No match within 15 s fails the step. Prefer it to a fixed pause after a click whose result shows up asynchronously |
+| `wait:<ms>` | Fixed pause of `<ms>` milliseconds (all digits) |
 
 Timing example (how long a selection takes to reach the client):
 

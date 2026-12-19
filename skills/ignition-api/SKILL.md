@@ -34,8 +34,12 @@ ign api METHOD PATH [--json '...' | --file PATH] [--out PATH] [--strict] [--conf
 There is no `--query` flag. Put query parameters in the path and quote it:
 
 ```
-ign api GET '/data/api/v1/tags/export?provider=default&type=json&recursive=true'
+ign api GET '/data/api/v1/tags/export?provider=default&recursive=true'
 ```
+
+`tags/export` answers 400 without a `type` parameter, so `ign api` adds
+`type=json` to it when absent (an explicit `type=` is kept; `--dry-run` shows
+the final path).
 
 ## Common calls
 
@@ -168,9 +172,13 @@ ign probe run --script /tmp/q.py --view-custom '{"catalog": {"a": 1}}'
 **It can write.** The snippet is arbitrary gateway-scope code: tag writes,
 database updates, and file I/O all run for real. Use it to ask questions, and
 treat a writing snippet like any other change. `--project` defaults to
-`IGNITION_PROJECT`; an inheritable project renders through a runnable child,
-and a child that inherits its page-config is refused (its own copy would hide
-every inherited route while the probe runs). The session is anonymous, so
+`IGNITION_PROJECT`; an inheritable project renders through a runnable child.
+A child that inherits its page-config (no own `page-config/config.json`, e.g. a
+child of a template project) works too: the throwaway view and page go into the
+nearest ancestor that owns the page-config (restored byte-identical after), and
+the page renders through the child's client, so the snippet runs in the child's
+project scope (`system.util.getProjectName()` returns the child) without the
+child ever getting a page-config that would shadow its inherited routes. The session is anonymous, so
 `system.tag.query` and other permission-filtered calls see what a guest sees.
 
 ## Alarm pipelines: `ign alarm-pipeline`
