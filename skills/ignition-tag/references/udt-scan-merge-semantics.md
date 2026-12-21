@@ -17,13 +17,16 @@ ign tag import --file instances.json --provider default --path Area1
 
 Then round-trip: export the type with `ign api GET "/data/api/v1/tags/export?provider=default&path=_types_%2FEquipment&recursive=true&includeUdts=true&type=json"` and diff it against the file.
 
-## Whole-file writes drop siblings
+## Writes merge by name; removals need `tag delete --name`
 
-`udt-type --file` replaces the folder's `udts.json` with the file's content. A file listing one type in a folder that held five leaves one. Every consumer of the four missing types breaks with no error at write time.
+`udt-type --file` merges into the folder's `udts.json` by type name: same-named types are replaced, new ones appended, the rest kept. It cannot remove a type; use `ign tag delete --kind type --path <folder> --name <Type>`, which also keeps the siblings.
 
 - For one property on members: `ign tag set-udt-member-prop`.
 - For one property on the type node: `ign tag set-udt-type-prop`.
-- For adding a type to a family file: include every existing sibling in the file, and diff the list of type names before and after the write.
+
+## Members inherited from a parent type reach child types only on a fresh load
+
+Adding members to a parent type while child types and their instances are loaded can leave the children without them live, although the files are right. Deleting and re-adding the child types then fails with `Unable to create tag ... Node id ... already exists and is not a folder`, and a child's override of an inherited member (for example `enabled`) is ignored. Rewriting files does not clear it; a gateway restart reloads from disk. Make such changes with `ign tag udt-type --backend api` instead (`udt-change-procedure.md`), and round-trip export the child types and an instance afterwards.
 
 ## Provider permission gate
 

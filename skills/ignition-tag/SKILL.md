@@ -18,8 +18,10 @@ description: |
 5. Confirm the path with the user before any delete without `--dry-run`.
 6. UDT definitions change root down: a parent type (`typeId`) and any type embedded as a
    member are written and verified before the types that depend on them.
-   Write types only with `ign tag udt-type` and the `set-udt-*` verbs, never by importing a
-   `_types_` body: an import renames colliding child members to `<name>_duplicate_N`.
+   Write types only with `ign tag udt-type` and the `set-udt-*` verbs, never with `tag import`.
+   A change that adds or moves members across a parent/child chain needs
+   `udt-type --backend api` with the parent AND every colliding child in one file
+   (`references/udt-change-procedure.md`); the disk backend cannot change a loaded chain.
 7. Before editing an existing UDT type, list the affected types and instances and get the
    user's approval; write nothing until then. Procedure: `references/udt-change-procedure.md`.
 8. Always state an alarm's `mode` and `setpointA`: the defaults make an "equal to 0" alarm that
@@ -37,7 +39,7 @@ Read the reference for the task; it holds the commands and examples.
 | Create UDT instances | `references/udt-instances.md` |
 | Post a `tags/import` body (multi-tag, nested folders, permission-gated providers) | `references/tag-import.md` |
 | Set a tag's value | `references/tag-value-write.md` |
-| Delete tags, folders, instances, or types | `references/tag-delete.md` |
+| Delete tags, folders, instances, or types (disk or live `--backend api`), remove leftover empty markers (`cleanup-marker`) | `references/tag-delete.md` |
 | Tag read/write permissions | `references/permissions.md` |
 | Read alarm rollups (`Alarm Metrics`) | `references/alarm-metrics.md` |
 | Find alarm-bearing tags with `system.tag.query` | `references/tag-query-alarm-attribute.md`, `references/tag-query-wildcards.md` |

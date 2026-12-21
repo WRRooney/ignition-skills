@@ -7,6 +7,7 @@ ign style-class write --project Demo --file /tmp/family.json                    
 ign style-class delete --project Demo --name state-running
 
 ign stylesheet show --project Demo
+ign stylesheet show --project Demo --marker pump-flash                                 # one block, delimiters included
 ign stylesheet upsert --project Demo --marker pump-flash --file /tmp/flash.css          # replaces only that block
 ign stylesheet remove --project Demo --marker pump-flash
 

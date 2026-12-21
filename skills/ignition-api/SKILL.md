@@ -1,6 +1,6 @@
 ---
 name: ignition-api
-description: Use when the agent needs to call a raw Ignition Gateway HTTP endpoint under /data/api/v1/* that no dedicated ign verb wraps (GET, POST, PUT, DELETE, PATCH), fetch or render the gateway's OpenAPI spec and endpoint docs, read the gateway log with ign logs, or inspect and text-patch an alarm pipeline. Triggers include "ign api", "raw API", "GET endpoint", "POST /data/api/v1/...", "scan endpoint", "gateway-info", "openapi fetch", "api reference", "gateway log", "ign logs", "alarm pipeline". Do not use for tags, views, providers, database connections, or components that have their own ign verb, and never for unrelated REST APIs (GitHub, cloud providers).
+description: Use when the agent needs to call a raw Ignition Gateway HTTP endpoint under /data/api/v1/* that no dedicated ign verb wraps (GET, POST, PUT, DELETE, PATCH), fetch or render the gateway's OpenAPI spec and endpoint docs, read the gateway log with ign logs, or inspect and text-patch an alarm pipeline. Triggers include "ign api", "raw API", "GET endpoint", "POST /data/api/v1/...", "scan endpoint", "gateway-info", "openapi fetch", "api reference", "gateway log", "ign logs", "alarm pipeline", "ign probe", "run a script on the gateway". Do not use for tags, views, providers, database connections, or components that have their own ign verb, and never for unrelated REST APIs (GitHub, cloud providers).
 ---
 
 # Ignition raw API via `ign api`
@@ -34,8 +34,12 @@ ign api METHOD PATH [--json '...' | --file PATH] [--out PATH] [--strict] [--conf
 There is no `--query` flag. Put query parameters in the path and quote it:
 
 ```
-ign api GET '/data/api/v1/tags/export?provider=default&type=json&recursive=true'
+ign api GET '/data/api/v1/tags/export?provider=default&recursive=true'
 ```
+
+`tags/export` answers 400 without a `type` parameter, so `ign api` adds
+`type=json` to it when absent (an explicit `type=` is kept; `--dry-run` shows
+the final path).
 
 ## Common calls
 
@@ -135,6 +139,48 @@ any scan that touched a script; the messages worth recognizing are in
 (`references/gateway-restart.md`), but a scan already loads every Perspective
 resource, so restart only for state cached independently of disk.
 
+## Gateway-scope script: `ign probe run`
+
+No REST endpoint runs a script. `ign probe run` borrows a headless Perspective
+session: it writes a throwaway view whose script transform runs the file in
+gateway scope, mounts it on a throwaway page, renders it, prints the result,
+then always deletes the view, restores the page-config byte-for-byte, and scans.
+
+```
+ign probe run --script /tmp/q.py [--project P] [--out shot.png] [--view-custom FILE|JSON]
+```
+
+The file is a function body: `return` a value (plain Python data; Java objects
+come back as `unicode()`) and call `log(...)` for extra lines.
+
+```python
+results = system.tag.browse('[default]').getResults()
+log('count', len(results))
+return sorted([str(r['fullPath']) for r in results])
+```
+
+`--view-custom` seeds the throwaway view's `view.custom`, so library code that
+reads catalogs off the view can run: pass a JSON object, a file holding one, or a
+view.json (its `custom` block is used). The snippet reads `self.view.custom.<name>`;
+values arrive as Perspective wrappers (ObjectWrapper/ArrayWrapper), as in a real view.
+
+```
+ign probe run --script /tmp/q.py --view-custom projects/P/com.inductiveautomation.perspective/views/Pages/Editor/view.json
+ign probe run --script /tmp/q.py --view-custom '{"catalog": {"a": 1}}'
+```
+
+**It can write.** The snippet is arbitrary gateway-scope code: tag writes,
+database updates, and file I/O all run for real. Use it to ask questions, and
+treat a writing snippet like any other change. `--project` defaults to
+`IGNITION_PROJECT`; an inheritable project renders through a runnable child.
+A child that inherits its page-config (no own `page-config/config.json`, e.g. a
+child of a template project) works too: the throwaway view and page go into the
+nearest ancestor that owns the page-config (restored byte-identical after), and
+the page renders through the child's client, so the snippet runs in the child's
+project scope (`system.util.getProjectName()` returns the child) without the
+child ever getting a page-config that would shadow its inherited routes. The session is anonymous, so
+`system.tag.query` and other permission-filtered calls see what a guest sees.
+
 ## Alarm pipelines: `ign alarm-pipeline`
 
 Alarm pipelines are the one project resource with no write API; the Designer
@@ -171,6 +217,7 @@ and cautions: `references/security-properties.md`.
   in an array.
 - Do not construct JWE credential blobs; `ign api` refuses them.
 - Do not invent flags. The surface above is complete.
+- Do not treat `ign probe run` as read-only; the snippet runs with gateway rights.
 
 ## References
 
